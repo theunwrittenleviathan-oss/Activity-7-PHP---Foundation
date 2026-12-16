@@ -2,8 +2,38 @@
 /*
  * Danly Dela Cruz
  * danlydelacruz@gmail.com
- * Web Programming - Activity 7 (Step 1)
+ * Web Programming - Activity 7 (Step 3)
  */
+
+// Multidimensional associative array
+$items = [
+    ['name' => 'Espresso', 'category' => 'Hot', 'price' => 90, 'stock' => 20],
+    ['name' => 'Americano', 'category' => 'Hot', 'price' => 110, 'stock' => 15],
+    ['name' => 'Cafe Latte', 'category' => 'Hot', 'price' => 140, 'stock' => 4],
+    ['name' => 'Cappuccino', 'category' => 'Hot', 'price' => 140, 'stock' => 8],
+    ['name' => 'Iced Spanish Latte', 'category' => 'Cold', 'price' => 160, 'stock' => 12],
+    ['name' => 'Cold Brew', 'category' => 'Cold', 'price' => 150, 'stock' => 0],
+    ['name' => 'Iced Caramel Macchiato', 'category' => 'Cold', 'price' => 175, 'stock' => 2],
+    ['name' => 'Frappuccino', 'category' => 'Cold', 'price' => 190, 'stock' => 5],
+];
+
+// Formatting function
+function formatPrice($amount)
+{
+    return '₱' . number_format($amount, 2);
+}
+
+// Summary function: total cups and total inventory value
+function getCatalogSummary($items)
+{
+    $summary = ['cups' => 0, 'value' => 0];
+    foreach ($items as $item) {
+        $summary['cups']  += $item['stock'];
+        $summary['value'] += $item['price'] * $item['stock'];
+    }
+    return $summary;
+}
+$summary = getCatalogSummary($items);
 
 require __DIR__ . '/partials/header.php';
 ?>
@@ -24,6 +54,30 @@ require __DIR__ . '/partials/header.php';
     </section>
     <section id="menu" class="mx-auto max-w-6xl scroll-mt-24 px-5 pb-20">
       <h2 class="text-3xl font-bold">Coffee menu</h2>
+      <p class="mt-2 text-white/80">Total available cups: <strong><?= $summary['cups'] ?></strong>. Total inventory value: <strong><?= formatPrice($summary['value']) ?></strong>.</p>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <?php foreach ($items as $item): ?>
+          <?php
+          if ($item['stock'] === 0) {
+              $label = 'Out of Stock';
+              $badge = 'bg-red-700 text-white';
+          } elseif ($item['stock'] <= 5) {
+              $label = 'Low Stock';
+              $badge = 'bg-amber-400 text-black';
+          } else {
+              $label = 'In Stock';
+              $badge = 'bg-green-700 text-white';
+          }
+          ?>
+          <article class="flex flex-col gap-3 border border-white/15 bg-cocoa p-5">
+            <h3 class="text-xl font-bold"><?= htmlspecialchars($item['name']) ?></h3>
+            <span class="self-start rounded-full px-3 py-1 text-sm font-bold <?= $badge ?>"><?= $label ?></span>
+            <p class="text-white/70"><?= $item['category'] ?></p>
+            <p class="text-2xl font-bold"><?= formatPrice($item['price']) ?></p>
+            <p class="text-sm text-white/70"><?= $item['stock'] ?> left</p>
+          </article>
+        <?php endforeach; ?>
+      </div>
     </section>
   </main>
 
